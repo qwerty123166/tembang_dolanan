@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#79d5f4">
+  <meta name="description" content="Digital Storytelling Lagu Dolanan: mengenal budaya, memahami cerita, dan belajar nilai kehidupan.">
+
+  <title>Digital Storytelling Lagu Dolanan</title>
+
+  <style>
+    :root {
+      --ink: #4b2b18;
+      --gold: #ffb51b;
+      --gold-dark: #d77b08;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #8bdcf7;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(1.25rem, 4vw, 3rem);
+    }
+
+    /* BACKGROUND IMAGE */
+    .hero-art {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255,255,255,.10),
+        rgba(255,255,255,.02) 45%,
+        rgba(255,247,213,.16)
+      );
+      pointer-events: none;
+    }
+
+    /* CONTENT */
+    .intro {
+      width: min(100%, 760px);
+      margin: -10vh auto 0;
+      text-align: center;
+      padding: clamp(1rem, 3vw, 2rem);
+      animation: appear .8s ease-out both;
+    }
+
+    /* EYEBROW */
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 .75rem;
+      padding: .42rem 1rem;
+      border: 2px solid rgba(117, 72, 25, .22);
+      border-radius: 999px;
+      background: rgba(255, 248, 222, .82);
+      color: #80501d;
+      font-size: clamp(.72rem, 1.6vw, .9rem);
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 0 rgba(111, 71, 28, .12);
+    }
+
+    /* TITLE */
+    h1 {
+      margin: 0;
+      color: #563018;
+      font-size: clamp(2.15rem, 6.2vw, 4.6rem);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+      text-shadow:
+        0 2px 0 rgba(255,255,255,.85),
+        0 5px 14px rgba(255,255,255,.48);
+    }
+
+    /* SUBTITLE - CARD TRANSPARAN MENGIKUTI TEKS (RAMPING) */
+    .subtitle {
+      display: inline-block;
+      width: auto;
+      max-width: min(610px, 100%);
+      margin: clamp(.85rem, 2vw, 1.2rem) auto 0;
+
+      /* Sebelumnya: padding: 8px 6px;  line-height: 1.45;
+         Sekarang dibuat seimbang & ramping */
+      padding: 8px 12px;
+      line-height: 1.35;
+
+      border-radius: 12px;
+      background: rgba(255, 248, 222, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+
+      color: #50331f;
+      font-size: clamp(1rem, 2.3vw, 1.35rem);
+      font-weight: 800;
+      text-wrap: balance;
+
+      box-shadow: 0 4px 15px rgba(80, 51, 31, 0.08);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* START BUTTON */
+    .start-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .7rem;
+      min-height: 56px;
+      margin-top: clamp(1.35rem, 3vw, 2rem);
+      padding: .85rem 1.8rem;
+      border: 3px solid #fff1b0;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        #ffd34a,
+        #ff9f0b
+      );
+      color: #4b2b13;
+      font: inherit;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow:
+        0 5px 0 #bd6b12,
+        0 10px 22px rgba(100, 65, 17, .22);
+      transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        filter .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .start-button:hover {
+      transform: translateY(-3px);
+      filter: saturate(1.08);
+      box-shadow:
+        0 8px 0 #bd6b12,
+        0 14px 24px rgba(100, 65, 17, .25);
+    }
+
+    .start-button:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 3px 0 #bd6b12,
+        0 6px 14px rgba(100, 65, 17, .2);
+    }
+
+    .start-button:focus-visible {
+      outline: 4px solid #fff;
+      outline-offset: 5px;
+    }
+
+    /* PLAY ICON */
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 12px solid currentColor;
+    }
+
+    /* ANIMATION */
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* TABLET */
+    @media (max-width: 700px) {
+      .hero {
+        min-height: 100svh;
+        padding: 1rem;
+      }
+
+      .hero-art {
+        object-position: center center;
+      }
+
+      .intro {
+        width: min(100%, 560px);
+        margin-top: -12vh;
+        padding: .75rem;
+      }
+
+      .eyebrow {
+        margin-bottom: .55rem;
+      }
+
+      .start-button {
+        min-height: 52px;
+        padding: .75rem 1.45rem;
+      }
+    }
+
+    /* MOBILE */
+    @media (max-width: 420px) {
+      .hero-art {
+        object-position: center center;
+      }
+
+      .intro {
+        margin-top: -9vh;
+        padding-inline: .35rem;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 10vw, 2.8rem);
+      }
+
+      .subtitle {
+        font-size: .98rem;
+        padding: 7px 11px;
+      }
+    }
+
+    /* ACCESSIBILITY */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="hero">
+
+    <img
+      class="hero-art"
+      src="assets/halaman1.png"
+      alt="Ilustrasi dua anak berpakaian adat Jawa dengan latar alam dan candi"
+      fetchpriority="high"
+    >
+
+    <section class="intro" aria-labelledby="page-title">
+
+      <p class="eyebrow">
+        Petualangan Bareng Tembung Dolanan
+      </p>
+
+      <h1 id="page-title">
+        Digital Storytelling<br>
+        Tembang Dolanan
+      </h1>
+
+      <p class="subtitle">
+      "mengenali, memahami, menunjukan ketertarikan serta menghargai kebudayaan."</p>
+
+      <a class="start-button" href="sub/main.html">
+        Mulai Belajar
+        <span class="play-icon" aria-hidden="true"></span>
+      </a>
+
+    </section>
+
+  </main>
+
+</body>
+</html>

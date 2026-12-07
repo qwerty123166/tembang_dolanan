@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pertanyaan Reflektif - Cublak-Cublak Suweng</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: url("../../assets/halaman1.png") center center / cover no-repeat fixed, #e0f2fe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 18px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .canvas-card {
+      width: 100%;
+      padding: 32px 26px 26px;
+      position: relative;
+      background: #fffdf3;
+      border: 4px solid #3a2412;
+      border-radius: 26px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.22), 0 0 0 6px #fffdf3;
+      transform: rotate(0.5deg);
+    }
+
+    .canvas-card::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      width: 90px;
+      height: 26px;
+      background: #ffe08a;
+      border: 3px solid #3a2412;
+      border-radius: 4px;
+      transform: translateX(-50%) rotate(-1deg);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      color: #0f5d8f;
+      font-size: clamp(20px, 4.5vw, 26px);
+      font-weight: 900;
+      line-height: 1.3;
+      text-align: center;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 rgba(124, 200, 245, 0.45);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #52738c;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    /* ===== PROGRESS ===== */
+    .progress-wrap {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1f6fa8;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #d9ebf7;
+      border: 3px solid #1f6fa8;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7cc8f5, #ffbf33);
+      transition: width 0.35s ease;
+    }
+
+    .field-card {
+      background: #ffffff;
+      border: 3px solid #1f6fa8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: #3a2412;
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 16px;
+      background: #fafcff;
+      border: 3px solid #c5dbea;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1f6fa8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #1f6fa8;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option-btn.selected {
+      background: #eaf6ff;
+      border-color: #1f6fa8;
+      color: #0f5d8f;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(31, 111, 168, 0.2), 4px 4px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .option-label {
+      flex: 0 0 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffbf33;
+      border: 2px solid #3a2412;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #3a2412;
+      font-size: 15px;
+    }
+
+    .navigation {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 32px;
+      transform: rotate(-0.5deg);
+    }
+
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border: 3px solid #3a2412;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.20);
+    }
+
+    .back-button {
+      color: #1f6fa8;
+      background: #ffffff;
+    }
+
+    .back-button:hover {
+      background: #7cc8f5;
+      color: #ffffff;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .next-button {
+      color: #3a2412;
+      background: #ffbf33;
+    }
+
+    .next-button:hover:not(.disabled) {
+      background: #ffd95e;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .next-button.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    .nav-button:active:not(.disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f6fa8;
+      margin-top: 15px;
+      min-height: 20px;
+    }
+
+    /* ===== MODAL POPUP ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 45, 70, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #fffdf3;
+      border: 4px solid #3a2412;
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.25);
+      text-align: center;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      font-size: 42px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      color: #166534;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .modal-feedback {
+      background: #ffffff;
+      border: 3px solid #7cc8f5;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #3a2412;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .modal-feedback strong {
+      color: #0f5d8f;
+    }
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border: 3px solid #3a2412;
+      background: #ffbf33;
+      color: #3a2412;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.20);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .modal-btn:hover {
+      background: #ffd95e;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    @media (max-width: 480px) {
+      .canvas-card { padding: 26px 16px 20px; border-width: 3px; transform: none; }
+      .canvas-card::before { width: 70px; height: 22px; top: -12px; }
+      .field-card { padding: 15px; }
+      .option-btn { font-size: 14px; padding: 13px; }
+      .question-text { font-size: 16px; }
+      .navigation { flex-direction: column; transform: none; }
+      .nav-button { width: 100%; padding: 12px 16px; font-size: 14px; }
+      .modal-card { padding: 22px 16px 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <section class="canvas-card">
+
+      <h1>Pertanyaan Reflektif</h1>
+      <p class="subtitle">
+        Setelah menonton video, mendengarkan lagu, dan membaca cerita di balik lagu Cublak-Cublak Suweng,
+        jawablah pertanyaan berikut dengan jujur.
+      </p>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progressText">Soal 1 dari 15</span>
+          <span>Lagu Cublak-Cublak Suweng</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="field-card">
+        <p class="question-text" id="questionText"></p>
+        <div class="options-container" id="optionsContainer"></div>
+        <div class="status-text" id="saveStatus"></div>
+      </div>
+
+    </section>
+
+    <!-- NAVIGASI: dipertahankan sesuai file asli -->
+    <nav class="navigation">
+      <a href="ceritakankembali.html" class="nav-button back-button">← Kembali</a>
+
+      <a href="refleksipengalaman.html" class="nav-button next-button disabled" id="nextButton">
+        Lanjut ke Refleksi →
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- POPUP JAWABAN -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-icon">✅</div>
+      <div class="modal-title">Jawabanmu Benar!</div>
+      <div class="modal-feedback" id="modalFeedback"></div>
+      <button type="button" class="modal-btn" id="nextModalBtn" onclick="closeAndNext()">
+        Soal Berikutnya
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // DATA 15 PERTANYAAN REFLEKTIF
+    // Topik: Lagu Cublak-Cublak Suweng
+    // Semua pilihan A/B/C bernilai benar
+    // ==========================================
+    const questions = [
+      {
+        question: 'Setelah mendengarkan lagu Cublak-Cublak Suweng, apa yang kamu rasakan?',
+        options: [
+          { label: 'A', text: 'Senang karena lagunya riang.', feedback: 'Rasa senang membuat belajar budaya jadi menyenangkan. Teruslah gembira menyanyikan lagu daerah.' },
+          { label: 'B', text: 'Tertarik ingin tahu artinya.', feedback: 'Rasa ingin tahu membantumu belajar lebih dalam. Bagus, teruslah bertanya dan mencari tahu.' },
+          { label: 'C', text: 'Ingin memainkannya bersama teman.', feedback: 'Bermain bersama teman membuat lagu daerah makin hidup. Ajak temanmu bermain dengan riang.' }
+        ]
+      },
+      {
+        question: 'Menurut cerita, lagu Cublak-Cublak Suweng diciptakan oleh Sunan Giri untuk apa?',
+        options: [
+          { label: 'A', text: 'Mengajarkan kebaikan lewat lagu.', feedback: 'Sunan Giri memang mengajarkan kebaikan dengan cara yang menyenangkan. Kamu sudah memahami maksudnya.' },
+          { label: 'B', text: 'Menyebarkan ajaran agama dengan budaya.', feedback: 'Beliau memakai budaya agar mudah diterima. Itu cara yang bijak dan damai.' },
+          { label: 'C', text: 'Menghibur anak-anak sambil memberi pesan.', feedback: 'Lagu ini menghibur sekaligus mendidik. Kamu sudah menangkap pesannya dengan tepat.' }
+        ]
+      },
+      {
+        question: 'Dalam permainan Cublak-Cublak Suweng, benda yang disembunyikan melambangkan apa?',
+        options: [
+          { label: 'A', text: 'Harta yang dicari.', feedback: 'Benda itu seperti harta yang harus dicari dengan jujur. Kamu sudah paham maknanya.' },
+          { label: 'B', text: 'Sesuatu yang berharga.', feedback: 'Suweng (anting) itu berharga, tetapi ada yang lebih berharga yaitu kebaikan. Bagus sekali.' },
+          { label: 'C', text: 'Ujian kejujuran.', feedback: 'Permainan ini melatih kejujuran. Kamu sudah melihat makna tersembunyinya.' }
+        ]
+      },
+      {
+        question: 'Apa pesan tentang kejujuran yang kamu pelajari dari lagu ini?',
+        options: [
+          { label: 'A', text: 'Harus jujur saat menyembunyikan benda.', feedback: 'Jujur membuat permainan adil dan menyenangkan. Kamu sudah memilih sikap jujur.' },
+          { label: 'B', text: 'Tidak boleh curang saat bermain.', feedback: 'Tidak curang adalah tanda anak baik. Teruslah bersikap demikian.' },
+          { label: 'C', text: 'Mengakui dengan jujur jika kita yang menyembunyikan.', feedback: 'Mengakui dengan jujur itu berani dan terpuji. Kamu hebat.' }
+        ]
+      },
+      {
+        question: 'Lagu ini mengajarkan agar kita tidak serakah. Apa contohnya di sekolah?',
+        options: [
+          { label: 'A', text: 'Berbagi alat tulis dengan teman.', feedback: 'Berbagi membuat teman senang. Kamu sudah tidak serakah.' },
+          { label: 'B', text: 'Tidak mengambil barang milik teman.', feedback: 'Menjaga barang teman itu tanda jujur dan tidak serakah. Bagus.' },
+          { label: 'C', text: 'Meminjamkan mainan dengan senang hati.', feedback: 'Meminjamkan dengan senang hati menunjukkan kemurahan hati. Kamu baik.' }
+        ]
+      },
+      {
+        question: 'Apa arti "sopo ngguyu ndhelikake" dalam permainan?',
+        options: [
+          { label: 'A', text: 'Siapa yang tertawa berarti dia menyembunyikan.', feedback: 'Itu bagian permainan untuk menebak. Kamu sudah tahu.' },
+          { label: 'B', text: 'Yang tertawa harus jujur mengaku.', feedback: 'Kejujuran membuat permainan seru. Kamu sudah paham.' },
+          { label: 'C', text: 'Kita harus teliti melihat tingkah teman.', feedback: 'Ketelitian membantumu menebak dengan adil. Bagus.' }
+        ]
+      },
+      {
+        question: 'Menurutmu, mengapa Sunan Giri memilih lagu untuk mengajar?',
+        options: [
+          { label: 'A', text: 'Agar anak-anak senang belajar.', feedback: 'Anak-anak memang suka lagu. Kamu sudah mengerti alasannya.' },
+          { label: 'B', text: 'Agar pesan mudah diingat.', feedback: 'Lagu membuat pesan mudah diingat. Itu cara yang cerdas.' },
+          { label: 'C', text: 'Agar budaya Jawa tetap lestari.', feedback: 'Budaya tetap hidup lewat lagu. Kamu sudah melihat manfaatnya.' }
+        ]
+      },
+      {
+        question: 'Kata "kopong" dalam lagu berarti kosong. Apa pelajaran untukmu?',
+        options: [
+          { label: 'A', text: 'Harta dunia bisa habis, kebaikan tidak.', feedback: 'Kebaikan akan selalu berguna. Kamu sudah mengambil pelajaran berharga.' },
+          { label: 'B', text: 'Jangan terlalu mengejar barang yang tidak penting.', feedback: 'Fokus pada hal baik lebih bermanfaat. Kamu sudah bijak.' },
+          { label: 'C', text: 'Isi hati dengan perbuatan baik.', feedback: 'Hati yang berisi kebaikan membuat hidup tenang. Bagus sekali.' }
+        ]
+      },
+      {
+        question: 'Saat bermain Cublak-Cublak Suweng, apa sikapmu kepada teman?',
+        options: [
+          { label: 'A', text: 'Bermain dengan adil.', feedback: 'Adil membuat semua senang. Kamu sudah bersikap baik.' },
+          { label: 'B', text: 'Tidak marah jika kalah.', feedback: 'Tidak marah menunjukkan hati besar. Kamu hebat.' },
+          { label: 'C', text: 'Menghibur teman yang kalah.', feedback: 'Menghibur teman membuat suasana hangat. Kamu teman yang baik.' }
+        ]
+      },
+      {
+        question: 'Apa yang kamu lakukan jika menemukan barang milik teman?',
+        options: [
+          { label: 'A', text: 'Mengembalikannya.', feedback: 'Mengembalikan barang itu jujur dan bertanggung jawab. Kamu sudah benar.' },
+          { label: 'B', text: 'Memberitahu guru.', feedback: 'Memberitahu guru adalah cara aman. Kamu sudah bijak.' },
+          { label: 'C', text: 'Menanyakan siapa pemiliknya.', feedback: 'Mencari pemilik menunjukkan kepedulian. Bagus.' }
+        ]
+      },
+      {
+        question: 'Bagaimana cara melestarikan lagu Cublak-Cublak Suweng?',
+        options: [
+          { label: 'A', text: 'Menyanyikannya di rumah.', feedback: 'Menyanyi di rumah membuat lagu tetap hidup. Kamu sudah melestarikan.' },
+          { label: 'B', text: 'Mengajarkannya kepada teman.', feedback: 'Mengajarkan ke teman membuat lagu dikenal. Kamu hebat.' },
+          { label: 'C', text: 'Memainkannya bersama keluarga.', feedback: 'Bermain bersama keluarga menyenangkan dan melestarikan. Bagus.' }
+        ]
+      },
+      {
+        question: 'Apa makna kebersamaan dalam permainan ini?',
+        options: [
+          { label: 'A', text: 'Bermain bersama dengan riang.', feedback: 'Kebersamaan membuat permainan seru. Kamu sudah merasakannya.' },
+          { label: 'B', text: 'Saling menghargai saat bermain.', feedback: 'Saling menghargai membuat semua nyaman. Kamu sudah paham.' },
+          { label: 'C', text: 'Tidak ada yang merasa paling hebat.', feedback: 'Rendah hati membuat kebersamaan terjaga. Bagus.' }
+        ]
+      },
+      {
+        question: 'Setelah membaca cerita di balik lagu, apa yang kamu pikirkan tentang Sunan Giri?',
+        options: [
+          { label: 'A', text: 'Beliau orang yang pandai.', feedback: 'Kecerdasannya mengajarkan kebaikan lewat lagu. Kamu sudah menilai dengan tepat.' },
+          { label: 'B', text: 'Beliau peduli pada anak-anak.', feedback: 'Kepeduliannya membuat anak-anak belajar dengan senang. Kamu sudah melihat kebaikannya.' },
+          { label: 'C', text: 'Beliau cinta budaya.', feedback: 'Kecintaannya pada budaya membuat lagu tetap ada. Kamu sudah memahami.' }
+        ]
+      },
+      {
+        question: 'Apa janjimu setelah belajar lagu Cublak-Cublak Suweng?',
+        options: [
+          { label: 'A', text: 'Selalu jujur.', feedback: 'Janji jujur itu mulia. Teruslah jujur setiap hari.' },
+          { label: 'B', text: 'Tidak serakah.', feedback: 'Tidak serakah membuat hidup tenang. Kamu sudah berjanji baik.' },
+          { label: 'C', text: 'Berbagi dengan teman.', feedback: 'Berbagi membuat banyak orang senang. Janjimu sangat baik.' }
+        ]
+      },
+      {
+        question: 'Bagaimana perasaanmu setelah menjawab semua pertanyaan ini?',
+        options: [
+          { label: 'A', text: 'Senang karena belajar hal baru.', feedback: 'Senang belajar membuat kamu makin pintar. Pertahankan.' },
+          { label: 'B', text: 'Bangga pada lagu daerah.', feedback: 'Bangga pada lagu daerah menunjukkan cinta budaya. Bagus.' },
+          { label: 'C', text: 'Ingin berbuat baik setiap hari.', feedback: 'Niat berbuat baik membuat hidupmu berarti. Kamu hebat.' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // STATE & ELEMEN
+    // ==========================================
+    let currentIndex = 0;
+
+    const questionText     = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const progressText     = document.getElementById('progressText');
+    const progressFill     = document.getElementById('progressFill');
+    const saveStatus       = document.getElementById('saveStatus');
+    const nextButton       = document.getElementById('nextButton');
+    const modalOverlay     = document.getElementById('modalOverlay');
+    const modalFeedback    = document.getElementById('modalFeedback');
+    const nextModalBtn     = document.getElementById('nextModalBtn');
+
+    // ==========================================
+    // RENDER SOAL
+    // ==========================================
+    function renderQuestion() {
+      const q = questions[currentIndex];
+
+      progressText.textContent = `Soal ${currentIndex + 1} dari ${questions.length}`;
+      progressFill.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      questionText.textContent = q.question;
+
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((option) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+          <span class="option-label">${option.label}</span>
+          <span>${option.text}</span>
+        `;
+        btn.addEventListener('click', () => selectOption(btn, option));
+        optionsContainer.appendChild(btn);
+      });
+
+      saveStatus.textContent = '';
+    }
+
+    // ==========================================
+    // PILIH JAWABAN → BUKA POPUP
+    // ==========================================
+    function selectOption(element, option) {
+      // tandai pilihan
+      document.querySelectorAll('.option-btn').forEach((btn) => btn.classList.remove('selected'));
+      element.classList.add('selected');
+
+      // isi popup
+      modalFeedback.innerHTML = `
+        <strong>Pilihan ${option.label} benar!</strong><br>
+        ${option.feedback}
+      `;
+
+      nextModalBtn.textContent =
+        currentIndex === questions.length - 1 ? 'Lihat Hasil' : 'Soal Berikutnya';
+
+      modalOverlay.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // TUTUP POPUP → SOAL BERIKUTNYA / SELESAI
+    // ==========================================
+    function closeAndNext() {
+      modalOverlay.classList.add('hidden');
+
+      if (currentIndex === questions.length - 1) {
+        // Selesai: buka kunci tombol Next di navigasi
+        saveStatus.textContent = '✅ Semua pertanyaan selesai! Klik "Lanjut ke Refleksi".';
+        saveStatus.style.color = '#166534';
+        nextButton.classList.remove('disabled');
+        return;
+      }
+
+      currentIndex++;
+      renderQuestion();
+    }
+
+    // ==========================================
+    // START
+    // ==========================================
+    renderQuestion();
+  </script>
+
+</body>
+</html>

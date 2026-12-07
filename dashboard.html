@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Guru — Cublak-Cublak Suweng</title>
+  <!-- SheetJS untuk export XLSX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      min-height:100vh;
+      background:#e0f2fe;
+      padding:24px 18px 60px;
+      color:#3a2412;
+    }
+    .wrap { max-width:1200px; margin:0 auto; }
+
+    /* ===== HEADER ===== */
+    .dash-header {
+      background:#fffdf3; border:4px solid #3a2412; border-radius:24px;
+      padding:24px 26px; box-shadow:8px 8px 0 rgba(0,0,0,.22);
+      position:relative; margin-bottom:22px;
+    }
+    .dash-header::before {
+      content:""; position:absolute; top:-14px; left:50%;
+      width:90px; height:26px; background:#ffe08a;
+      border:3px solid #3a2412; border-radius:4px;
+      transform:translateX(-50%) rotate(-2deg);
+      box-shadow:3px 3px 0 rgba(0,0,0,.15);
+    }
+    h1 { color:#0f5d8f; font-size:24px; font-weight:900; text-align:center; margin-bottom:4px; }
+    .subtitle { text-align:center; color:#52738c; font-size:13px; font-weight:700; margin-bottom:18px; }
+
+    .stats {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:12px; margin-bottom:16px;
+    }
+    .stat-card {
+      background:#eaf6ff; border:3px solid #1f6fa8; border-radius:14px;
+      padding:12px 14px; text-align:center; box-shadow:3px 3px 0 rgba(0,0,0,.12);
+    }
+    .stat-card .stat-num { font-size:24px; font-weight:900; color:#0f5d8f; line-height:1; }
+    .stat-card .stat-label { font-size:11.5px; font-weight:800; color:#52738c; margin-top:4px; }
+
+    .actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:12px 22px; border-radius:999px; border:3px solid #3a2412;
+      font:inherit; font-size:14px; font-weight:900; cursor:pointer;
+      box-shadow:4px 4px 0 rgba(0,0,0,.20);
+      transition:transform .15s, box-shadow .15s, background .15s;
+    }
+    .btn:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .btn:active:not(:disabled) { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    .btn:disabled { cursor:not-allowed; opacity:.5; }
+    .btn-full  { background:#8fdc9e; color:#3a2412; }
+    .btn-qs    { background:#ffbf33; color:#3a2412; }
+    .btn-ref   { background:#7cc8f5; color:#0f3a5c; }
+    .btn-refresh { background:#fff; color:#1f6fa8; }
+
+    .search-bar {
+      display:flex; gap:8px; margin-top:14px;
+    }
+    .search-bar input {
+      flex:1; font:inherit; font-size:14px; padding:10px 14px;
+      border:3px solid #1f6fa8; border-radius:12px; background:#fff;
+      outline:none;
+    }
+    .search-bar input:focus { box-shadow:0 0 0 3px rgba(31,111,168,.2); }
+
+    /* ===== STUDENT CARD ===== */
+    .student-card {
+      background:#fffdf3; border:4px solid #3a2412; border-radius:20px;
+      margin-bottom:20px; box-shadow:6px 6px 0 rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .sc-header {
+      background:linear-gradient(90deg,#eaf6ff,#d9ebf7);
+      padding:14px 20px; border-bottom:3px dashed #3a2412;
+      display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+      justify-content:space-between;
+    }
+    .sc-name { font-size:17px; font-weight:900; color:#0f5d8f; }
+    .sc-name::before { content:"👤 "; }
+    .sc-badges { display:flex; flex-wrap:wrap; gap:6px; }
+    .badge {
+      display:inline-block; padding:3px 10px; border-radius:999px;
+      font-size:11.5px; font-weight:800; border:2px solid #3a2412;
+    }
+    .badge-title    { background:#ffbf33; color:#3a2412; }
+    .badge-time     { background:#fff; color:#52738c; }
+    .badge-refleksi { background:#8fdc9e; color:#166534; border-color:#166534; }
+    .badge-empty    { background:#cbd9df; color:#52738c; }
+
+    .sc-body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:14px; }
+
+    .sc-section { background:#fff; border:3px solid #c5dbea; border-radius:14px; padding:12px 14px; }
+    .sc-section h3 {
+      font-size:12px; font-weight:900; color:#1f6fa8;
+      letter-spacing:.5px; text-transform:uppercase; margin-bottom:8px;
+    }
+    .sc-section p { font-size:13.5px; line-height:1.55; color:#3a2412; white-space:pre-wrap; }
+
+    .audio-row { display:flex; flex-direction:column; gap:8px; }
+    .audio-row iframe { width:100%; height:90px; border:2px solid #c5dbea; border-radius:10px; background:#fafcff; }
+    .audio-row .drive-link {
+      font-size:12px; font-weight:800; color:#1f6fa8;
+      text-decoration:underline; text-align:right;
+    }
+
+    .qtable { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .qtable th, .qtable td {
+      padding:6px 8px; border-bottom:1.5px solid #eaf6ff; vertical-align:top; text-align:left;
+    }
+    .qtable th { font-weight:900; color:#1f6fa8; background:#f4faff; }
+    .qtable td:first-child { width:34px; font-weight:900; color:#52738c; }
+    .qtable td:last-child { text-align:right; white-space:nowrap; }
+    .ans-ss  { color:#166534; font-weight:900; }
+    .ans-s   { color:#3f6212; font-weight:800; }
+    .ans-ts  { color:#9a3412; font-weight:800; }
+    .ans-sts { color:#991b1b; font-weight:900; }
+    .ans-none{ color:#94a3b8; font-style:italic; font-weight:700; }
+
+    .refleksi-pill {
+      display:inline-block; padding:8px 18px; border-radius:999px;
+      background:#8fdc9e; border:3px solid #166534;
+      font-weight:900; color:#166534; font-size:14px;
+    }
+
+    /* ===== STATE ===== */
+    .empty {
+      text-align:center; padding:60px 20px;
+      background:#fffdf3; border:4px dashed #3a2412;
+      border-radius:20px; color:#52738c; font-weight:800;
+    }
+    .empty .emoji { font-size:48px; display:block; margin-bottom:10px; }
+    .loading {
+      text-align:center; padding:60px 20px;
+      background:#fffdf3; border:4px solid #3a2412;
+      border-radius:20px; color:#0f5d8f; font-weight:800;
+    }
+    .spinner {
+      display:inline-block; width:34px; height:34px;
+      border:4px solid #c5dbea; border-top-color:#1f6fa8;
+      border-radius:50%; animation:spin .9s linear infinite;
+      margin-bottom:10px;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .toast {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+      background:#3a2412; color:#fff; padding:12px 22px; border-radius:999px;
+      font-weight:800; font-size:14px; z-index:999;
+      box-shadow:4px 4px 0 rgba(0,0,0,.3); transition:transform .3s ease;
+    }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    .toast.err  { background:#991b1b; }
+
+    @media (max-width:640px) {
+      .actions .btn { flex:1 1 100%; }
+      .qtable td:last-child { white-space:normal; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="dash-header">
+    <h1>📊 Dashboard Guru</h1>
+    <p class="subtitle">Cublak-Cublak Suweng — Rekap jawaban siswa, audio, kuesioner &amp; refleksi</p>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-num" id="statTotal">–</div><div class="stat-label">Total Siswa</div></div>
+      <div class="stat-card"><div class="stat-num" id="statKuesioner">–</div><div class="stat-label">Isi Kuesioner</div></div>
+      <div class="stat-card"><div class="stat-num" id="statRefleksi">–</div><div class="stat-label">Isi Refleksi</div></div>
+      <div class="stat-card"><div class="stat-num" id="statAudio">–</div><div class="stat-label">Rekaman Audio</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-full"     id="btnExportFull">📥 Export XLS Lengkap</button>
+      <button class="btn btn-qs"       id="btnExportQs">📋 Export XLS Kuesioner</button>
+      <button class="btn btn-ref"      id="btnExportRef">🎯 Export XLS Refleksi</button>
+      <button class="btn btn-refresh"  id="btnRefresh">🔄 Refresh Data</button>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Cari nama siswa…">
+    </div>
+  </header>
+
+  <div id="content">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div>Memuat data dari server…</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   KONFIGURASI
+   ============================================================ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx-Ou4dUamAGjoV8XTQSZ-brdSprDcLaMEX8GQ7AAvhfBWe60tn_Olq-dlxIhQ7mWn1/exec';
+const API_KEY = 'unikama2026';
+
+/* Label soal (untuk header tabel & export) */
+const QUESTIONS = [
+  'Saya tahu lagu Menthok-Menthok, Cublak-Cublak Suweng, dan Gundhul-Gundhul Pacul.',
+  'Saya tahu bahwa tembang dolanan adalah lagu dari daerah Jawa.',
+  'Saya tahu isi cerita dari tembang dolanan yang pernah saya dengar.',
+  'Saya dapat menceritakan pesan baik dari tembang dolanan.',
+  'Saya tahu bahwa tembang dolanan mengajarkan hal-hal baik dalam kehidupan sehari-hari.',
+  'Saya senang mendengarkan lagu tembang dolanan Jawa.',
+  'Saya ingin belajar lebih banyak tentang tembang dolanan Jawa.',
+  'Saya senang belajar tentang tembang dolanan di kelas.',
+  'Saya ingin mengenal lagu-lagu daerah lainnya.',
+  'Saya senang belajar budaya daerah melalui cerita, gambar, dan lagu.',
+  'Saya bangga memiliki lagu daerah seperti tembang dolanan Jawa.',
+  'Saya menghargai tembang dolanan sebagai lagu daerah Jawa.',
+  'Saya senang menyanyikan tembang dolanan bersama teman-teman.',
+  'Saya mau mengajak teman untuk mengenal tembang dolanan.',
+  'Saya ingin tembang dolanan tetap dikenal oleh anak-anak.'
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let students   = [];
+let filtered   = [];
+let isLoading  = false;
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+function el(id){ return document.getElementById(id); }
+
+function extractFileId(url){
+  if (!url) return '';
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : '';
+}
+
+function escapeHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function toast(msg, isErr){
+  const t = el('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '') + ' show';
+  clearTimeout(t._h);
+  t._h = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+function ansClass(v){
+  switch ((v||'').toLowerCase()) {
+    case 'sangat setuju':         return 'ans-ss';
+    case 'setuju':                return 'ans-s';
+    case 'tidak setuju':          return 'ans-ts';
+    case 'sangat tidak setuju':   return 'ans-sts';
+    default:                      return 'ans-none';
+  }
+}
+
+function hasKuesioner(s){
+  for (let i = 1; i <= 15; i++) if (s['q'+i]) return true;
+  return false;
+}
+
+/* ============================================================
+   FETCH DATA
+   ============================================================ */
+async function loadData(){
+  if (isLoading) return;
+  isLoading = true;
+  el('btnRefresh').disabled = true;
+  el('content').innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      <div>Memuat data dari server…</div>
+    </div>`;
+
+  try{
+    const url = `${GAS_URL}?apiKey=${encodeURIComponent(API_KEY)}&action=get_all&t=${Date.now()}`;
+    const res = await fetch(url, { method:'GET' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Gagal memuat');
+
+    students = Array.isArray(json.data) ? json.data : [];
+    applySearch(el('searchInput').value);
+    updateStats();
+    if (students.length === 0) renderEmpty();
+  }catch(err){
+    el('content').innerHTML = `
+      <div class="empty">
+        <span class="emoji">⚠️</span>
+        Gagal memuat data: ${escapeHtml(err.message)}
+        <br><br>
+        <button class="btn btn-refresh" onclick="loadData()">🔄 Coba Lagi</button>
+      </div>`;
+    toast('Gagal memuat data', true);
+  }finally{
+    isLoading = false;
+    el('btnRefresh').disabled = false;
+  }
+}
+
+function updateStats(){
+  el('statTotal').textContent     = students.length;
+  el('statKuesioner').textContent = students.filter(hasKuesioner).length;
+  el('statRefleksi').textContent  = students.filter(s => !!s.refleksi).length;
+  el('statAudio').textContent     = students.filter(s => !!s.linkAudio).length;
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+function applySearch(q){
+  const term = String(q||'').toLowerCase().trim();
+  filtered = term
+    ? students.filter(s => (s.nama||'').toLowerCase().includes(term))
+    : students.slice();
+  renderList();
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderEmpty(){
+  el('content').innerHTML = `
+    <div class="empty">
+      <span class="emoji">📭</span>
+      Belum ada data siswa. Data akan muncul setelah siswa mengirim cerita di halaman Lampiran 1.
+    </div>`;
+}
+
+function renderList(){
+  if (filtered.length === 0){
+    el('content').innerHTML = students.length === 0
+      ? `<div class="empty"><span class="emoji">📭</span>Belum ada data siswa.</div>`
+      : `<div class="empty"><span class="emoji">🔍</span>Tidak ada siswa yang cocok dengan pencarian.</div>`;
+    return;
+  }
+
+  const cards = filtered.map((s, idx) => renderCard(s, idx)).join('');
+  el('content').innerHTML = cards;
+}
+
+function renderCard(s, i){
+  const fileId      = extractFileId(s.linkAudio);
+  const hasAudio    = !!fileId;
+  const hasKs       = hasKuesioner(s);
+  const hasRefleksi = !!s.refleksi;
+
+  const audioBlock = hasAudio
+    ? `<div class="audio-row">
+         <iframe src="https://drive.google.com/file/d/${fileId}/preview"
+                 allow="autoplay" frameborder="0" loading="lazy"></iframe>
+         <a class="drive-link" href="${escapeHtml(s.linkAudio)}" target="_blank" rel="noopener">
+           🔊 Buka file asli di Google Drive
+         </a>
+       </div>`
+    : `<p class="ans-none">— Tidak ada rekaman audio —</p>`;
+
+  const qRows = QUESTIONS.map((q, k) => {
+    const ans = s['q'+(k+1)] || '';
+    return `<tr>
+      <td>${k+1}</td>
+      <td>${escapeHtml(q)}</td>
+      <td class="${ansClass(ans)}">${ans ? escapeHtml(ans) : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  const kuesionerBlock = hasKs
+    ? `<table class="qtable">
+         <thead>
+           <tr><th>No</th><th>Pertanyaan</th><th>Jawaban</th></tr>
+         </thead>
+         <tbody>${qRows}</tbody>
+       </table>`
+    : `<p class="ans-none">— Kuesioner belum diisi —</p>`;
+
+  const refleksiBlock = hasRefleksi
+    ? `<span class="refleksi-pill">${escapeHtml(s.refleksi)}</span>
+       <span class="badge badge-time" style="margin-left:8px;">${escapeHtml(s.timestampRefleksi)}</span>`
+    : `<p class="ans-none">— Refleksi belum diisi —</p>`;
+
+  return `
+    <article class="student-card">
+      <header class="sc-header">
+        <div class="sc-name">${escapeHtml(s.nama || '(tanpa nama)')}</div>
+        <div class="sc-badges">
+          <span class="badge badge-title">📖 ${escapeHtml(s.judul || 'Cublak-Cublak Suweng')}</span>
+          <span class="badge badge-time">🕒 ${escapeHtml(s.timestamp || '')}</span>
+          ${hasKs ? '<span class="badge badge-refleksi">✓ Kuesioner</span>'
+                  : '<span class="badge badge-empty">— Kuesioner</span>'}
+          ${hasRefleksi ? '<span class="badge badge-refleksi">✓ Refleksi</span>'
+                        : '<span class="badge badge-empty">— Refleksi</span>'}
+        </div>
+      </header>
+      <div class="sc-body">
+        <div class="sc-section">
+          <h3>📝 Cerita</h3>
+          <p>${escapeHtml(s.cerita || '—')}</p>
+        </div>
+
+        <div class="sc-section">
+          <h3>🎙️ Rekaman Suara Siswa</h3>
+          ${audioBlock}
+        </div>
+
+        <div class="sc-section">
+          <h3>📋 Jawaban Kuesioner (15 Soal)</h3>
+          ${kuesionerBlock}
+        </div>
+
+        <div class="sc-section">
+          <h3>🎯 Refleksi Pengalaman</h3>
+          ${refleksiBlock}
+        </div>
+      </div>
+    </article>`;
+}
+
+/* ============================================================
+   EXPORT XLSX — FULL
+   ============================================================ */
+function exportFull(){
+  if (students.length === 0) return toast('Belum ada data untuk diexport', true);
+
+  const rows = students.map(s => {
+    const o = {
+      'Timestamp': s.timestamp,
+      'Nama Siswa': s.nama,
+      'Judul': s.judul,
+      'Cerita': s.cerita,
+      'Link Audio (Drive)': s.linkAudio
+    };
+    for (let i = 1; i <= 15; i++) o['Q' + i] = s['q' + i] || '';
+    o['Refleksi']            = s.refleksi;
+    o['Timestamp Kuesioner'] = s.timestampKuesioner;
+    o['Timestamp Refleksi']  = s.timestampRefleksi;
+    return o;
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  // lebar kolom biar enak dibaca
+  ws['!cols'] = [
+    {wch:20},{wch:22},{wch:18},{wch:40},{wch:40},
+    ...Array(15).fill({wch:16}),
+    {wch:14},{wch:20},{wch:20}
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Data Lengkap');
+
+  const fname = `Cublak_DataLengkap_${stamp()}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast('✅ Export lengkap berhasil: ' + fname);
+}
+
+/* ============================================================
+   EXPORT XLSX — KHUSUS KUESIONER
+   ============================================================ */
+function exportKuesioner(){
+  if (students.length === 0) return toast('Belum ada data untuk diexport', true);
+
+  const header = ['No', 'Nama Siswa', ...QUESTIONS];
+  const aoa = [header];
+
+  students.forEach((s, i) => {
+    const row = [i + 1, s.nama || ''];
+    for (let q = 1; q <= 15; q++) row.push(s['q' + q] || '');
+    aoa.push(row);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  // wrap header + lebar kolom
+  ws['!cols'] = [{wch:6}, {wch:22}, ...Array(15).fill({wch:30})];
+  // wrap text pada header
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let c = range.s.c; c <= range.e.c; c++){
+    const cell = ws[XLSX.utils.encode_cell({r:0, c})];
+    if (cell) cell.s = { alignment:{ wrapText:true, vertical:'top' } };
+  }
+  ws['!rows'] = [{ hpt: 60 }];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Kuesioner');
+
+  const fname = `Cublak_Kuesioner_${stamp()}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast('✅ Export kuesioner berhasil: ' + fname);
+}
+
+/* ============================================================
+   EXPORT XLSX — KHUSUS REFLEKSI (bonus)
+   ============================================================ */
+function exportRefleksi(){
+  if (students.length === 0) return toast('Belum ada data untuk diexport', true);
+
+  const rows = students.map((s, i) => ({
+    'No'                 : i + 1,
+    'Nama Siswa'         : s.nama,
+    'Refleksi Pengalaman': s.refleksi || '',
+    'Timestamp Refleksi' : s.timestampRefleksi || ''
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:6},{wch:22},{wch:24},{wch:22}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Refleksi');
+
+  const fname = `Cublak_Refleksi_${stamp()}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast('✅ Export refleksi berhasil: ' + fname);
+}
+
+function stamp(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+el('btnRefresh').addEventListener('click', loadData);
+el('btnExportFull').addEventListener('click', exportFull);
+el('btnExportQs').addEventListener('click', exportKuesioner);
+el('btnExportRef').addEventListener('click', exportRefleksi);
+
+let searchTimer;
+el('searchInput').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => applySearch(e.target.value), 220);
+});
+
+/* START */
+loadData();
+</script>
+</body>
+</html>

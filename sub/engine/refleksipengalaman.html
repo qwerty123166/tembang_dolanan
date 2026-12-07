@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refleksi Pengalaman</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; min-height:100vh;
+      background:url("../../assets/halaman1.png") center center / cover no-repeat fixed,#e0f2fe;
+      display:flex; flex-direction:column; align-items:center; padding:30px 18px 40px;
+      position:relative; overflow-x:hidden; }
+    body::before { content:""; position:fixed; inset:0; background:rgba(255,255,255,.15); pointer-events:none; }
+    .container { width:100%; max-width:680px; margin:auto; display:flex; flex-direction:column;
+      align-items:center; position:relative; z-index:1; }
+    .canvas-card { width:100%; padding:32px 26px 26px; position:relative; background:#fffdf3;
+      border:4px solid #3a2412; border-radius:26px; box-shadow:8px 8px 0 rgba(0,0,0,.22),0 0 0 6px #fffdf3;
+      transform:rotate(-.5deg); }
+    .canvas-card::before { content:""; position:absolute; top:-14px; left:50%; width:90px; height:26px;
+      background:#ffe08a; border:3px solid #3a2412; border-radius:4px;
+      transform:translateX(-50%) rotate(1deg); box-shadow:3px 3px 0 rgba(0,0,0,.15); }
+    h1 { color:#0f5d8f; font-size:clamp(20px,4.5vw,26px); font-weight:900; line-height:1.3;
+      text-align:center; margin-bottom:6px; text-shadow:2px 2px 0 rgba(124,200,245,.45); }
+    .subtitle { text-align:center; color:#52738c; font-size:13.5px; font-weight:700; margin-bottom:22px; }
+    .field-card { background:#fff; border:3px solid #1f6fa8; border-radius:16px; padding:25px 20px;
+      margin-bottom:16px; box-shadow:4px 4px 0 rgba(0,0,0,.14); text-align:center; }
+    .question-text { font-size:18px; font-weight:800; color:#3a2412; margin-bottom:25px; line-height:1.4; }
+    .emoji-grid { display:flex; justify-content:space-around; align-items:flex-start;
+      gap:10px; flex-wrap:wrap; }
+    .emoji-btn { background:transparent; border:none; cursor:pointer; display:flex;
+      flex-direction:column; align-items:center; gap:8px; transition:transform .2s ease;
+      padding:10px; border-radius:16px; }
+    .emoji-btn:hover:not(:disabled) { transform:scale(1.15); background:#f0f8ff; }
+    .emoji-btn:disabled { cursor:not-allowed; opacity:.5; }
+    .emoji-icon { font-size:50px; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.1)); }
+    .emoji-label { font-size:14px; font-weight:800; color:#1f6fa8; }
+    .status-text { text-align:center; font-size:14px; font-weight:800; color:#1f6fa8;
+      margin-top:25px; min-height:20px; }
+    .finish-overlay { position:fixed; inset:0; background:rgba(255,253,243,.98);
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      z-index:9999; opacity:0; pointer-events:none; transition:opacity .5s ease; overflow:hidden; }
+    .finish-overlay.show { opacity:1; pointer-events:all; }
+    #confettiCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+    .finish-content { position:relative; z-index:2; text-align:center;
+      transform:scale(.5); transition:transform .6s cubic-bezier(.175,.885,.32,1.275);
+      display:flex; flex-direction:column; align-items:center; }
+    .finish-overlay.show .finish-content { transform:scale(1); }
+    .finish-icon { font-size:90px; margin-bottom:10px; animation:bounce 1s infinite alternate; }
+    @keyframes bounce { from{transform:translateY(0);} to{transform:translateY(-20px);} }
+    .finish-title { font-size:48px; font-weight:900; color:#0f5d8f; margin-bottom:10px;
+      text-transform:uppercase; letter-spacing:2px;
+      text-shadow:3px 3px 0 #7cc8f5,5px 5px 0 rgba(0,0,0,.1); animation:pop 1.5s infinite alternate; }
+    @keyframes pop { 0%{transform:scale(1);} 100%{transform:scale(1.05);} }
+    .finish-subtitle { font-size:20px; font-weight:700; color:#52738c; margin-bottom:30px; }
+    .btn-main-menu { display:none; padding:16px 36px; font-size:18px; font-weight:900;
+      color:#3a2412; background:#ffbf33; border:4px solid #3a2412; border-radius:999px;
+      cursor:pointer; box-shadow:6px 6px 0 rgba(0,0,0,.2); transition:all .2s ease;
+      opacity:0; transform:translateY(20px); }
+    .btn-main-menu.show-btn { display:block; animation:slideUpFade .5s forwards; }
+    @keyframes slideUpFade { to{opacity:1; transform:translateY(0);} }
+    .btn-main-menu:hover { background:#ffd95e; transform:translate(-2px,-2px);
+      box-shadow:8px 8px 0 rgba(0,0,0,.25); }
+    .btn-main-menu:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    @media (max-width:480px){
+      .canvas-card{padding:26px 16px 20px;border-width:3px;transform:none;}
+      .canvas-card::before{width:70px;height:22px;top:-12px;}
+      .emoji-icon{font-size:40px;} .emoji-label{font-size:12px;}
+      .finish-title{font-size:36px;} .finish-subtitle{font-size:16px;}
+    }
+  </style>
+</head>
+<body>
+<main class="container">
+  <section class="canvas-card">
+    <h1>Refleksi Pengalaman</h1>
+    <p class="subtitle">Bagaimana perasaanmu setelah mengikuti kegiatan ini?</p>
+    <div class="field-card">
+      <p class="question-text">Apakah kamu menyukai kegiatan ini?</p>
+      <div class="emoji-grid">
+        <button type="button" class="emoji-btn" onclick="kirimRefleksi(this,'Sangat Suka')">
+          <span class="emoji-icon">😄</span><span class="emoji-label">Sangat Suka</span>
+        </button>
+        <button type="button" class="emoji-btn" onclick="kirimRefleksi(this,'Suka')">
+          <span class="emoji-icon">🙂</span><span class="emoji-label">Suka</span>
+        </button>
+        <button type="button" class="emoji-btn" onclick="kirimRefleksi(this,'Cukup Suka')">
+          <span class="emoji-icon">😐</span><span class="emoji-label">Cukup Suka</span>
+        </button>
+        <button type="button" class="emoji-btn" onclick="kirimRefleksi(this,'Belum Suka')">
+          <span class="emoji-icon">🙁</span><span class="emoji-label">Belum Suka</span>
+        </button>
+      </div>
+      <div class="status-text" id="saveStatus"></div>
+    </div>
+  </section>
+</main>
+
+<div class="finish-overlay" id="finishOverlay">
+  <canvas id="confettiCanvas"></canvas>
+  <div class="finish-content">
+    <div class="finish-icon">🎉</div>
+    <h1 class="finish-title">SELESAI!</h1>
+    <p class="finish-subtitle">Hebat! Kamu telah menyelesaikan petualangan ini.</p>
+    <button id="btnMainMenu" class="btn-main-menu" onclick="kembaliKeMenu()">
+      🏠 Kembali ke Menu Utama
+    </button>
+  </div>
+</div>
+
+<script>
+const GAS_URL     = 'https://script.google.com/macros/s/AKfycbx-Ou4dUamAGjoV8XTQSZ-brdSprDcLaMEX8GQ7AAvhfBWe60tn_Olq-dlxIhQ7mWn1/exec';
+const API_KEY     = 'unikama2026';
+const STORAGE_KEY = 'ceritakankembali_data';
+let isSaving = false;
+
+async function kirimRefleksi(element, refleksiValue){
+  if (isSaving) return;
+  isSaving = true;
+
+  const allBtns = document.querySelectorAll('.emoji-btn');
+  allBtns.forEach(b => b.disabled = true);
+  element.style.transform = 'scale(1.2)';
+  element.style.background = '#eaf6ff';
+  element.style.borderRadius = '16px';
+
+  const saveStatus = document.getElementById('saveStatus');
+  saveStatus.innerText = '⏳ Menyimpan refleksimu...';
+  saveStatus.style.color = '#1f6fa8';
+
+  let fileId = null;
+  try{
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (stored && stored.fileId) fileId = stored.fileId;
+  }catch(e){ console.error(e); }
+
+  if (!fileId){
+    saveStatus.innerText = '⚠️ Data siswa tidak ditemukan.';
+    saveStatus.style.color = '#8a1f1f';
+    allBtns.forEach(b => b.disabled = false);
+    isSaving = false;
+    return;
+  }
+
+  try{
+    const res = await fetch(`${GAS_URL}?apiKey=${encodeURIComponent(API_KEY)}`, {
+      method : 'POST',
+      headers: { 'Content-Type':'text/plain;charset=utf-8' },
+      body   : JSON.stringify({ action:'update_refleksi', fileId, refleksi: refleksiValue })
+    });
+    const result = await res.json();
+    if (result.success){
+      saveStatus.innerText = '✅ Berhasil disimpan!';
+      saveStatus.style.color = '#166534';
+      tampilkanAnimasiSelesai();
+    } else {
+      throw new Error(result.message || 'Gagal menyimpan');
+    }
+  }catch(err){
+    saveStatus.innerText = '❌ Gagal menyimpan: ' + err.message;
+    saveStatus.style.color = '#8a1f1f';
+    allBtns.forEach(b => b.disabled = false);
+    element.style.transform = 'none';
+    element.style.background = 'transparent';
+    isSaving = false;
+  }
+}
+
+function tampilkanAnimasiSelesai(){
+  const overlay = document.getElementById('finishOverlay');
+  overlay.classList.add('show');
+  startConfetti();
+  setTimeout(()=>{
+    document.getElementById('btnMainMenu').classList.add('show-btn');
+  }, 1500);
+}
+
+function kembaliKeMenu(){
+  window.location.href = '../main.html';
+}
+
+let confettiInterval;
+const canvas = document.getElementById('confettiCanvas');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+const colors = ['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff99c8'];
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+
+function startConfetti(){
+  resizeCanvas(); particles = [];
+  for (let i=0;i<200;i++) particles.push(createParticle());
+  cancelAnimationFrame(confettiInterval);
+  updateConfetti();
+}
+function createParticle(){
+  return {
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height - canvas.height,
+    w: Math.random()*12+6, h: Math.random()*12+6,
+    vx: Math.random()*6-3,  vy: Math.random()*5+3,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    rotation: Math.random()*360,
+    rotationSpeed: Math.random()*10-5
+  };
+}
+function updateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (let i=0;i<particles.length;i++){
+    let p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.rotation += p.rotationSpeed;
+    if (p.y > canvas.height){ p.y = -20; p.x = Math.random()*canvas.width; }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation * Math.PI/180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.restore();
+  }
+  confettiInterval = requestAnimationFrame(updateConfetti);
+}
+</script>
+</body>
+</html>

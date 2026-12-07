@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Lagu Dolanan</title>
+
+  <style>
+    /* =========================
+       ROOT — Palet Flat
+    ========================= */
+    :root {
+      --ink: #3a2412;
+
+      /* Warna flat per card */
+      --blue-fill:    #7cc8f5;
+      --blue-outline: #1f6fa8;
+      --blue-text:    #0d4c74;
+
+      --green-fill:   #8fdc9e;
+      --green-outline:#2c8a4d;
+      --green-text:   #135e2f;
+
+      --yellow-fill:  #ffd95e;
+      --yellow-outline:#b8801a;
+      --yellow-text:  #6b4a08;
+
+      /* Tombol flat emas */
+      --btn-fill:    #ffbf33;
+      --btn-outline: #7a4a0a;
+      --btn-text:    #3a2412;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        url("../assets/halaman1.png")
+        center center / cover no-repeat fixed;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 35px 20px;
+      position: relative;
+    }
+
+    /* Overlay tipis biar background tidak "ramai" */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.10);
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================
+       HEADING — flat canvas
+    ========================= */
+
+    .heading {
+      text-align: center;
+      margin-bottom: 35px;
+      padding: 23px 38px;
+      border-radius: 20px;
+
+      background: #3fa9e0;
+      border: 3px solid #1f6fa8;
+
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.18);
+
+      position: relative;
+      overflow: hidden;
+
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .heading:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.20);
+    }
+
+    /* Aksen strip emas di atas */
+    .heading::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: #ffd95e;
+      border-bottom: 2px solid #b8801a;
+    }
+
+    .heading h1 {
+      font-size: clamp(27px, 4vw, 43px);
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #1f6fa8;
+      letter-spacing: .5px;
+    }
+
+    .heading p {
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 700;
+      color: #eaf7ff;
+      text-shadow: 1px 1px 0 #1a5a86;
+    }
+
+    /* =========================
+       MENU GRID
+    ========================= */
+
+    .menu-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 25px;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    /* =========================
+       MENU CARD — base flat
+    ========================= */
+
+    .menu-card {
+      text-decoration: none;
+
+      border: 3px solid;
+      border-radius: 18px;
+      padding: 14px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+
+      overflow: hidden;
+      position: relative;
+
+      /* Flat shadow */
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.18);
+
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+    }
+
+    .menu-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    /* =========================
+       VARIAN FLAT: biru / hijau / kuning
+    ========================= */
+
+    .menu-card.card-blue {
+      background: var(--blue-fill);
+      border-color: var(--blue-outline);
+      color: var(--blue-text);
+    }
+    .menu-card.card-blue h2 { color: var(--blue-text); }
+
+    .menu-card.card-green {
+      background: var(--green-fill);
+      border-color: var(--green-outline);
+      color: var(--green-text);
+    }
+    .menu-card.card-green h2 { color: var(--green-text); }
+
+    .menu-card.card-yellow {
+      background: var(--yellow-fill);
+      border-color: var(--yellow-outline);
+      color: var(--yellow-text);
+    }
+    .menu-card.card-yellow h2 { color: var(--yellow-text); }
+
+    /* =========================
+       CARD IMAGE — frame flat
+    ========================= */
+
+    .menu-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+
+      border-radius: 10px;
+      margin-bottom: 15px;
+
+      border: 3px solid #ffffff;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
+
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .menu-card:hover img {
+      transform: scale(1.03) rotate(-0.5deg);
+    }
+
+    /* =========================
+       CARD TITLE
+    ========================= */
+
+    .menu-card h2 {
+      font-size: clamp(16px, 2vw, 21px);
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.3s ease;
+    }
+
+    .menu-card:hover h2 { transform: translateY(-2px); }
+
+    /* =========================
+       TOMBOL — flat canvas
+    ========================= */
+
+    .menu-card .start-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+
+      margin-top: auto;
+      min-height: 46px;
+      padding: .7rem 1.5rem;
+
+      border: 3px solid var(--btn-outline);
+      border-radius: 999px;
+
+      background: var(--btn-fill);
+      color: var(--btn-text);
+
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      text-decoration: none;
+
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+
+      transition:
+        transform .15s ease,
+        box-shadow .15s ease;
+    }
+
+    .menu-card:hover .start-button {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .menu-card:active .start-button {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 11px solid currentColor;
+    }
+
+    /* =========================
+       BACK BUTTON — flat
+    ========================= */
+
+    .back-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 35px;
+    }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+
+      padding: 13px 30px;
+      border-radius: 999px;
+
+      background: #ffffff;
+      border: 3px solid var(--blue-outline);
+
+      color: var(--blue-text);
+      text-decoration: none;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.20);
+
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .back-button:hover {
+      background: var(--blue-fill);
+      color: #ffffff;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .back-button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* =========================
+       FOCUS KEYBOARD
+    ========================= */
+
+    .menu-card:focus-visible,
+    .back-button:focus-visible {
+      outline: 4px dashed #3a2412;
+      outline-offset: 4px;
+    }
+
+    /* =========================
+       TABLET
+    ========================= */
+
+    @media (max-width: 850px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 650px;
+      }
+
+      .menu-card:last-child {
+        grid-column: 1 / -1;
+        width: calc(50% - 13px);
+        justify-self: center;
+      }
+    }
+
+    /* =========================
+       SMARTPHONE
+    ========================= */
+
+    @media (max-width: 550px) {
+      body {
+        padding: 25px 16px;
+        background-attachment: scroll;
+      }
+
+      .heading {
+        margin-bottom: 24px;
+        padding: 20px 22px;
+        border-radius: 16px;
+      }
+
+      .menu-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 360px;
+        gap: 18px;
+      }
+
+      .menu-card:last-child {
+        grid-column: auto;
+        width: 100%;
+      }
+
+      .menu-card {
+        padding: 12px;
+        border-radius: 16px;
+      }
+
+      .menu-card img { aspect-ratio: 16 / 9; }
+
+      .menu-card .start-button {
+        min-height: 44px;
+        padding: .65rem 1.25rem;
+        font-size: 14px;
+      }
+
+      .back-wrapper { margin-top: 25px; }
+    }
+
+    /* =========================
+       REDUCE MOTION
+    ========================= */
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="heading">
+      <h1>Pilih Lagu Dolanan</h1>
+      <p>Mari mengenal cerita dan nilai budaya Jawa</p>
+    </header>
+
+    <section class="menu-grid">
+
+      <!-- Card 1 — BIRU -->
+      <a href="jublak-jublak-suweng/1.html" class="menu-card card-blue">
+        <img src="gublak.jpg" alt="Jublak-Jublak Suweng">
+        <h2>Cublak-Cublak Suweng</h2>
+        <span class="start-button">
+          Mulai Belajar
+          <span class="play-icon" aria-hidden="true"></span>
+        </span>
+      </a>
+
+      <!-- Card 2 — HIJAU -->
+      <a href="menthok-menthok/2.html" class="menu-card card-green">
+        <img src="menthok.jpg" alt="Menthok-Menthok">
+        <h2>Menthok-Menthok</h2>
+        <span class="start-button">
+          Mulai Belajar
+          <span class="play-icon" aria-hidden="true"></span>
+        </span>
+      </a>
+
+      <!-- Card 3 — KUNING -->
+      <a href="gundul-gundul-pacul/3.html" class="menu-card card-yellow">
+        <img src="gundul.jpg" alt="Gundul-Gundul Pacul">
+        <h2>Gundul-Gundul Pacul</h2>
+        <span class="start-button">
+          Mulai Belajar
+          <span class="play-icon" aria-hidden="true"></span>
+        </span>
+      </a>
+
+    </section>
+
+    <div class="back-wrapper">
+      <a href="../index.html" class="back-button">
+        ← Kembali
+      </a>
+    </div>
+
+  </main>
+
+</body>
+</html>

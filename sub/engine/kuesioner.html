@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuesioner Tembang Dolanan Jawa</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; min-height:100vh;
+      background:url("../../assets/halaman1.png") center center / cover no-repeat fixed,#e0f2fe;
+      display:flex; flex-direction:column; align-items:center; padding:30px 18px 40px;
+      position:relative; overflow-x:hidden; }
+    body::before { content:""; position:fixed; inset:0; background:rgba(255,255,255,.15); pointer-events:none; }
+    .container { width:100%; max-width:680px; margin:auto; display:flex; flex-direction:column;
+      align-items:center; position:relative; z-index:1; }
+    .canvas-card { width:100%; padding:32px 26px 26px; position:relative; background:#fffdf3;
+      border:4px solid #3a2412; border-radius:26px; box-shadow:8px 8px 0 rgba(0,0,0,.22),0 0 0 6px #fffdf3;
+      transform:rotate(.5deg); }
+    .canvas-card::before { content:""; position:absolute; top:-14px; left:50%; width:90px; height:26px;
+      background:#ffe08a; border:3px solid #3a2412; border-radius:4px;
+      transform:translateX(-50%) rotate(-1deg); box-shadow:3px 3px 0 rgba(0,0,0,.15); }
+    h1 { color:#0f5d8f; font-size:clamp(20px,4.5vw,26px); font-weight:900; line-height:1.3;
+      text-align:center; margin-bottom:6px; text-shadow:2px 2px 0 rgba(124,200,245,.45); }
+    .subtitle { text-align:center; color:#52738c; font-size:13.5px; font-weight:700;
+      margin-bottom:18px; line-height:1.4; }
+    .progress-wrap { width:100%; margin-bottom:16px; }
+    .progress-info { display:flex; justify-content:space-between; font-size:12px; font-weight:800;
+      color:#1f6fa8; margin-bottom:6px; }
+    .progress-bar { width:100%; height:14px; background:#d9ebf7; border:3px solid #1f6fa8;
+      border-radius:999px; overflow:hidden; box-shadow:2px 2px 0 rgba(0,0,0,.12); }
+    .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#7cc8f5,#ffbf33);
+      transition:width .35s ease; }
+    .field-card { background:#fff; border:3px solid #1f6fa8; border-radius:16px; padding:20px;
+      margin-bottom:16px; box-shadow:4px 4px 0 rgba(0,0,0,.14); }
+    .question-text { font-size:18px; font-weight:800; color:#3a2412; text-align:center;
+      margin-bottom:20px; line-height:1.4; }
+    .options-container { display:flex; flex-direction:column; gap:12px; }
+    .option-btn { display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px;
+      background:#fafcff; border:3px solid #c5dbea; border-radius:12px; font-size:15px; font-weight:800;
+      color:#1f6fa8; cursor:pointer; transition:all .2s ease; box-shadow:2px 2px 0 rgba(0,0,0,.1);
+      text-align:left; font-family:inherit; }
+    .option-btn:hover:not(:disabled) { transform:translateY(-2px); border-color:#1f6fa8;
+      box-shadow:4px 4px 0 rgba(0,0,0,.15); }
+    .option-btn:disabled { cursor:not-allowed; opacity:.7; }
+    .option-btn.selected { background:#eaf6ff; border-color:#1f6fa8; color:#0f5d8f;
+      transform:scale(1.02); box-shadow:0 0 0 4px rgba(31,111,168,.2),4px 4px 0 rgba(0,0,0,.15); }
+    .option-label { flex:0 0 40px; height:40px; border-radius:50%; background:#ffbf33;
+      border:2px solid #3a2412; display:inline-flex; align-items:center; justify-content:center;
+      font-weight:900; color:#3a2412; font-size:13px; }
+    .option-btn[data-val="Sangat Setuju"]       .option-label { background:#4ade80; }
+    .option-btn[data-val="Setuju"]              .option-label { background:#bef264; }
+    .option-btn[data-val="Tidak Setuju"]        .option-label { background:#fdba74; }
+    .option-btn[data-val="Sangat Tidak Setuju"] .option-label { background:#fca5a5; }
+
+    .navigation { width:100%; display:flex; justify-content:space-between; align-items:center;
+      gap:14px; margin-top:32px; transform:rotate(-.5deg); }
+    .nav-button { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:13px 24px; border-radius:999px; text-decoration:none; font:inherit; font-size:15px;
+      font-weight:800; border:3px solid #3a2412; transition:transform .2s,box-shadow .2s,background .2s,color .2s;
+      box-shadow:4px 4px 0 rgba(0,0,0,.20); }
+    .back-button { color:#1f6fa8; background:#fff; }
+    .back-button:hover { background:#7cc8f5; color:#fff; transform:translate(-2px,-2px);
+      box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .next-button { color:#3a2412; background:#ffbf33; }
+    .next-button:hover:not(.disabled) { background:#ffd95e; transform:translate(-2px,-2px);
+      box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .next-button.disabled { opacity:.5; pointer-events:none; filter:grayscale(.5); }
+    .nav-button:active:not(.disabled) { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    .status-text { text-align:center; font-size:13px; font-weight:700; color:#1f6fa8;
+      margin-top:15px; min-height:20px; }
+
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,45,70,.55);
+      display:flex; align-items:center; justify-content:center; padding:18px; z-index:50;
+      backdrop-filter:blur(3px); }
+    .modal-overlay.hidden { display:none; }
+    .modal-card { width:100%; max-width:520px; background:#fffdf3; border:4px solid #3a2412;
+      border-radius:24px; padding:26px 22px 22px; box-shadow:8px 8px 0 rgba(0,0,0,.25);
+      text-align:center; animation:popIn .22s ease-out; }
+    @keyframes popIn { from{transform:scale(.85);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal-icon { font-size:42px; line-height:1; margin-bottom:6px; }
+    .modal-title { color:#166534; font-size:22px; font-weight:900; margin-bottom:12px; }
+    .modal-feedback { background:#fff; border:3px solid #7cc8f5; border-radius:14px;
+      padding:14px 16px; color:#3a2412; font-size:14.5px; font-weight:700; line-height:1.55;
+      text-align:left; margin-bottom:18px; }
+    .modal-feedback strong { color:#0f5d8f; }
+    .modal-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:13px 28px; border-radius:999px; font:inherit; font-size:15px; font-weight:800;
+      border:3px solid #3a2412; background:#ffbf33; color:#3a2412; cursor:pointer;
+      box-shadow:4px 4px 0 rgba(0,0,0,.20); transition:transform .2s,box-shadow .2s,background .2s; }
+    .modal-btn:hover { background:#ffd95e; transform:translate(-2px,-2px);
+      box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .modal-btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+
+    .hidden { display:none !important; }
+    .summary-head { text-align:center; margin-bottom:18px; }
+    .summary-head .summary-emoji { font-size:44px; line-height:1; }
+    .summary-head h2 { color:#0f5d8f; font-size:22px; font-weight:900; margin:8px 0 6px; }
+    .summary-head p { color:#52738c; font-size:13.5px; font-weight:700; line-height:1.5; }
+    .summary-list { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+    .summary-item { background:#fff; border:3px solid #c5dbea; border-radius:14px;
+      padding:14px 16px; box-shadow:3px 3px 0 rgba(0,0,0,.1); }
+    .summary-item .summary-q { font-size:13.5px; font-weight:900; color:#0f5d8f; margin-bottom:6px; }
+    .summary-item .summary-answer { font-size:13.5px; font-weight:800; color:#3a2412;
+      background:#eaf6ff; border-left:5px solid #1f6fa8; border-radius:6px;
+      padding:8px 10px; margin-bottom:6px; }
+    .summary-item .summary-answer .tag { display:inline-block; background:#ffbf33;
+      border:2px solid #3a2412; border-radius:50%; width:26px; height:26px; text-align:center;
+      font-size:11px; font-weight:900; line-height:22px; color:#3a2412; margin-right:6px; }
+    .summary-actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:6px; }
+    .summary-actions .nav-button { flex:1 1 150px; }
+    @media (max-width:480px){
+      .canvas-card{padding:26px 16px 20px;border-width:3px;transform:none;}
+      .canvas-card::before{width:70px;height:22px;top:-12px;}
+      .field-card{padding:15px;} .option-btn{font-size:14px;padding:13px;}
+      .question-text{font-size:16px;} .navigation{flex-direction:column;transform:none;}
+      .nav-button{width:100%;padding:12px 16px;font-size:14px;}
+      .modal-card{padding:22px 16px 18px;}
+      .summary-actions{flex-direction:column;}
+      .summary-actions .nav-button{width:100%;}
+    }
+  </style>
+</head>
+<body>
+<main class="container">
+  <section class="canvas-card" id="quizCard">
+    <h1>Kuesioner Tembang Dolanan Jawa</h1>
+    <p class="subtitle">
+      Berikan jawabanmu dengan jujur. Tidak ada jawaban salah —
+      semua jawabanmu membantu kami memahami minat dan pengetahuanmu tentang tembang dolanan Jawa.
+    </p>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressText">Soal 1 dari 15</span>
+        <span>Tembang Dolanan Jawa</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="field-card">
+      <p class="question-text" id="questionText"></p>
+      <div class="options-container" id="optionsContainer"></div>
+      <div class="status-text" id="saveStatus"></div>
+    </div>
+  </section>
+
+  <section class="canvas-card hidden" id="summaryCard">
+    <div class="summary-head">
+      <div class="summary-emoji">🎉</div>
+      <h2>Selesai! Ini Ringkasan Jawabanmu</h2>
+      <p>Kamu sudah menjawab 15 pertanyaan kuesioner tentang tembang dolanan Jawa.
+         Terima kasih sudah mengisi dengan jujur!</p>
+    </div>
+    <div class="summary-list" id="summaryList"></div>
+    <div class="summary-actions">
+      <button type="button" class="nav-button back-button" onclick="restartQuiz()">↺ Ulangi Kuesioner</button>
+      <a href="refleksipengalaman.html" class="nav-button next-button" id="summaryNext">Lanjut ke Refleksi →</a>
+    </div>
+  </section>
+
+  <nav class="navigation">
+    <a href="ceritakankembali.html" class="nav-button back-button">← Kembali</a>
+    <a href="refleksipengalaman.html" class="nav-button next-button disabled" id="nextButton">Lanjut ke Refleksi →</a>
+  </nav>
+</main>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal-card">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">Tersimpan!</div>
+    <div class="modal-feedback" id="modalFeedback"></div>
+    <button type="button" class="modal-btn" id="nextModalBtn" onclick="closeAndNext()">Soal Berikutnya</button>
+  </div>
+</div>
+
+<script>
+const GAS_URL     = 'https://script.google.com/macros/s/AKfycbx-Ou4dUamAGjoV8XTQSZ-brdSprDcLaMEX8GQ7AAvhfBWe60tn_Olq-dlxIhQ7mWn1/exec';
+const API_KEY     = 'unikama2026';
+const STORAGE_KEY = 'ceritakankembali_data';
+
+const questions = [
+  'Saya tahu lagu Cublak-Cublak Suweng.',
+  'Saya tahu bahwa Cublak-Cublak Suweng adalah lagu dari daerah Jawa.',
+  'Saya tahu isi cerita dari Cublak-Cublak Suweng yang pernah saya dengar.',
+  'Saya dapat menceritakan pesan baik dari Cublak-Cublak Suweng.',
+  'Saya tahu bahwa Cublak-Cublak Suweng mengajarkan hal-hal baik dalam kehidupan sehari-hari.',
+  'Saya senang mendengarkan lagu Cublak-Cublak Suweng Jawa.',
+  'Saya ingin belajar lebih banyak tentang Cublak-Cublak Suweng Jawa.',
+  'Saya senang belajar tentang Cublak-Cublak Suweng di kelas.',
+  'Saya ingin mengenal lagu-lagu daerah lainnya.',
+  'Saya senang belajar budaya daerah melalui cerita, gambar, dan lagu.',
+  'Saya bangga memiliki lagu daerah seperti Cublak-Cublak Suweng Jawa.',
+  'Saya menghargai Cublak-Cublak Suweng sebagai lagu daerah Jawa.',
+  'Saya senang menyanyikan Cublak-Cublak Suweng bersama teman-teman.',
+  'Saya mau mengajak teman untuk mengenal Cublak-Cublak Suweng.',
+  'Saya ingin Cublak-Cublak Suweng tetap dikenal oleh anak-anak.'
+];
+
+const OPTIONS = [
+  { label:'SS',  value:'Sangat Setuju',        feedback:'Luar biasa! Kamu sangat memahami dan mencintai tembang dolanan Jawa.' },
+  { label:'S',   value:'Setuju',               feedback:'Bagus! Kamu memahami dan menyukai tembang dolanan Jawa.' },
+  { label:'TS',  value:'Tidak Setuju',         feedback:'Tidak apa-apa, teruslah belajar dan mengenal tembang dolanan Jawa.' },
+  { label:'STS', value:'Sangat Tidak Setuju',  feedback:'Tidak apa-apa, mari kita belajar bersama tentang tembang dolanan Jawa.' }
+];
+
+let currentIndex = 0;
+let userAnswers  = [];
+let isSubmitting = false;
+
+const quizCard         = document.getElementById('quizCard');
+const summaryCard      = document.getElementById('summaryCard');
+const summaryList      = document.getElementById('summaryList');
+const questionText     = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const progressText     = document.getElementById('progressText');
+const progressFill     = document.getElementById('progressFill');
+const saveStatus       = document.getElementById('saveStatus');
+const nextButton       = document.getElementById('nextButton');
+const modalOverlay     = document.getElementById('modalOverlay');
+const modalFeedback    = document.getElementById('modalFeedback');
+const nextModalBtn     = document.getElementById('nextModalBtn');
+
+function renderQuestion(){
+  const q = questions[currentIndex];
+  progressText.textContent = `Soal ${currentIndex+1} dari ${questions.length}`;
+  progressFill.style.width = `${((currentIndex+1)/questions.length)*100}%`;
+  questionText.textContent = q;
+
+  optionsContainer.innerHTML = '';
+  OPTIONS.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn';
+    btn.dataset.val = opt.value;
+    btn.innerHTML = `<span class="option-label">${opt.label}</span><span>${opt.value}</span>`;
+    if (userAnswers[currentIndex] === opt.value) btn.classList.add('selected');
+    btn.addEventListener('click', () => selectOption(btn, opt));
+    optionsContainer.appendChild(btn);
+  });
+
+  saveStatus.textContent = '';
+}
+
+function selectOption(el, opt){
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  userAnswers[currentIndex] = opt.value;
+
+  modalFeedback.innerHTML = `
+    <strong>Jawabanmu: ${opt.value}</strong><br>
+    ${opt.feedback}
+  `;
+  nextModalBtn.textContent =
+    currentIndex === questions.length - 1 ? 'Lihat Ringkasan' : 'Soal Berikutnya';
+  modalOverlay.classList.remove('hidden');
+}
+
+function closeAndNext(){
+  modalOverlay.classList.add('hidden');
+  if (currentIndex === questions.length - 1){
+    submitKuesioner();
+    return;
+  }
+  currentIndex++;
+  renderQuestion();
+}
+
+async function submitKuesioner(){
+  if (isSubmitting) return;
+  isSubmitting = true;
+  quizCard.classList.add('hidden');
+  summaryCard.classList.remove('hidden');
+  summaryList.innerHTML = '<div style="text-align:center;padding:20px;font-weight:800;color:#1f6fa8;">⏳ Menyimpan jawabanmu…</div>';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  let fileId = null;
+  try{
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (stored && stored.fileId) fileId = stored.fileId;
+  }catch(e){ console.error(e); }
+
+  if (!fileId){
+    summaryList.innerHTML = '<div style="text-align:center;padding:20px;font-weight:800;color:#8a1f1f;">⚠️ Data siswa tidak ditemukan. Silakan kembali ke halaman Cerita dan kirim ulang.</div>';
+    return;
+  }
+
+  try{
+    const res = await fetch(`${GAS_URL}?apiKey=${encodeURIComponent(API_KEY)}`, {
+      method : 'POST',
+      headers: { 'Content-Type':'text/plain;charset=utf-8' },
+      body   : JSON.stringify({
+        action : 'update_kuesioner',
+        fileId : fileId,
+        answers: userAnswers
+      })
+    });
+    const result = await res.json();
+    if (!result.success) throw new Error(result.message || 'Gagal menyimpan');
+
+    renderSummary();
+    nextButton.classList.remove('disabled');
+  }catch(err){
+    summaryList.innerHTML = `
+      <div style="text-align:center;padding:20px;font-weight:800;color:#8a1f1f;">
+        ❌ Gagal menyimpan: ${err.message}<br><br>
+        <button onclick="submitKuesioner()" style="padding:10px 20px;font-weight:900;border:3px solid #3a2412;
+          background:#ffbf33;border-radius:999px;cursor:pointer;font-family:inherit;">🔄 Coba Lagi</button>
+      </div>`;
+  } finally {
+    isSubmitting = false;
+  }
+}
+
+function renderSummary(){
+  summaryList.innerHTML = '';
+  questions.forEach((q, i) => {
+    const ans = userAnswers[i] || '-';
+    const short = OPTIONS.find(o => o.value === ans)?.label || '—';
+    const item = document.createElement('div');
+    item.className = 'summary-item';
+    item.innerHTML = `
+      <div class="summary-q">${i+1}. ${q}</div>
+      <div class="summary-answer"><span class="tag">${short}</span>${ans}</div>
+    `;
+    summaryList.appendChild(item);
+  });
+}
+
+function restartQuiz(){
+  currentIndex = 0;
+  userAnswers  = [];
+  summaryCard.classList.add('hidden');
+  quizCard.classList.remove('hidden');
+  nextButton.classList.add('disabled');
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

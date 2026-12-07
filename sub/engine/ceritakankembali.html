@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ceritakan Kembali - Cublak-Cublak Suweng</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; min-height:100vh;
+      background:url("../../assets/halaman1.png") center center / cover no-repeat fixed,#e0f2fe;
+      display:flex; flex-direction:column; align-items:center; padding:30px 18px 40px;
+      position:relative; overflow-x:hidden; }
+    body::before { content:""; position:fixed; inset:0; background:rgba(255,255,255,.12); pointer-events:none; }
+    .container { width:100%; max-width:680px; margin:auto; display:flex; flex-direction:column; align-items:center; position:relative; z-index:1; }
+    .canvas-card { width:100%; padding:32px 26px 26px; position:relative; background:#fffdf3; border:4px solid #3a2412;
+      border-radius:26px; box-shadow:8px 8px 0 rgba(0,0,0,.22),0 0 0 6px #fffdf3; transform:rotate(-.6deg); }
+    .canvas-card::before { content:""; position:absolute; top:-14px; left:50%; width:90px; height:26px;
+      background:#ffe08a; border:3px solid #3a2412; border-radius:4px; transform:translateX(-50%) rotate(2deg);
+      box-shadow:3px 3px 0 rgba(0,0,0,.15); }
+    h1 { color:#0f5d8f; font-size:clamp(20px,4.5vw,26px); font-weight:900; line-height:1.3;
+      text-align:center; margin-bottom:6px; text-shadow:2px 2px 0 rgba(124,200,245,.45); }
+    .subtitle { text-align:center; color:#52738c; font-size:13.5px; font-weight:700; margin-bottom:22px; }
+    .field-card { background:#fff; border:3px solid #1f6fa8; border-radius:16px; padding:16px 18px;
+      margin-bottom:16px; box-shadow:4px 4px 0 rgba(0,0,0,.14); position:relative; }
+    .field-card h2 { display:inline-block; font-size:14px; font-weight:900; color:#1f6fa8; background:#eaf6ff;
+      border:2px solid #1f6fa8; border-radius:8px; padding:4px 12px; margin-bottom:12px; }
+    .field-card input[type="text"], .field-card textarea {
+      width:100%; font:inherit; font-size:14.5px; color:#3d3d3d; background:#fafcff;
+      border:2px solid #c5dbea; border-radius:10px; padding:10px 14px; outline:none;
+      transition:border-color .2s,box-shadow .2s; }
+    .field-card input[type="text"]:focus, .field-card textarea:focus {
+      border-color:#1f6fa8; box-shadow:0 0 0 3px rgba(31,111,168,.15); }
+    .field-card textarea { resize:vertical; min-height:130px; line-height:1.6; }
+    .field-card .hint { display:block; margin-top:6px; font-size:11.5px; color:#7a8a96; font-weight:600; }
+    .record-area { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .record-button { display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:14px 26px; border-radius:999px; border:3px solid #3a2412; background:#ff7a7a; color:#3a2412;
+      font:inherit; font-size:15px; font-weight:900; cursor:pointer; box-shadow:4px 4px 0 rgba(0,0,0,.20);
+      transition:transform .18s,box-shadow .18s,background .18s; }
+    .record-button:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .record-button:active:not(:disabled) { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    .record-button:disabled { cursor:not-allowed; opacity:.5; background:#cbd9df; }
+    .record-button.recording { background:#ff3b3b; color:#fff; animation:pulseRec 1.2s ease-in-out infinite; }
+    @keyframes pulseRec { 0%,100%{box-shadow:4px 4px 0 rgba(0,0,0,.2),0 0 0 0 rgba(255,59,59,.6);}
+      50%{box-shadow:4px 4px 0 rgba(0,0,0,.2),0 0 0 10px rgba(255,59,59,0);} }
+    .record-dot { width:12px; height:12px; background:currentColor; border-radius:50%; }
+    .record-timer { font-size:22px; font-weight:900; color:#1f6fa8; font-variant-numeric:tabular-nums; letter-spacing:1px; }
+    .audio-preview { width:100%; display:none; flex-direction:column; gap:8px; align-items:center; }
+    .audio-preview.show { display:flex; }
+    .audio-preview audio { width:100%; }
+    .audio-preview .re-record { font-size:12px; font-weight:700; color:#1f6fa8; background:none; border:none;
+      cursor:pointer; text-decoration:underline; padding:4px; }
+    .submit-button { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      margin-top:8px; padding:15px 26px; border-radius:999px; border:3px solid #3a2412; background:#8fdc9e;
+      color:#3a2412; font:inherit; font-size:16px; font-weight:900; cursor:pointer;
+      box-shadow:5px 5px 0 rgba(0,0,0,.20); transition:transform .18s,box-shadow .18s,background .18s; }
+    .submit-button:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:7px 7px 0 rgba(0,0,0,.22); background:#a5e8b3; }
+    .submit-button:active:not(:disabled) { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    .submit-button:disabled { cursor:not-allowed; opacity:.85; background:#cbd9df; }
+    .spinner { display:inline-block; width:18px; height:18px; border:3px solid rgba(58,36,18,.3);
+      border-top-color:#3a2412; border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .status-message { display:none; margin-top:12px; padding:10px 14px; border-radius:10px;
+      font-size:13.5px; font-weight:700; text-align:center; line-height:1.5; }
+    .status-message.show { display:block; }
+    .status-message.success { background:#d9f7e0; color:#166534; border:2px solid #166534; }
+    .status-message.error   { background:#ffe0e0; color:#8a1f1f; border:2px solid #8a1f1f; }
+    .status-message.info    { background:#eaf6ff; color:#0f5d8f; border:2px solid #1f6fa8; }
+    .navigation { width:100%; display:flex; justify-content:space-between; align-items:center; gap:14px;
+      margin-top:32px; transform:rotate(1deg); }
+    .nav-button { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:13px 24px; border-radius:999px; text-decoration:none; font:inherit; font-size:15px;
+      font-weight:800; border:3px solid #3a2412; transition:transform .2s,box-shadow .2s,background .2s,color .2s;
+      box-shadow:4px 4px 0 rgba(0,0,0,.20); }
+    .back-button { color:#1f6fa8; background:#fff; }
+    .back-button:hover { background:#7cc8f5; color:#fff; transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .next-button { color:#3a2412; background:#ffbf33; }
+    .next-button:hover { background:#ffd95e; transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(0,0,0,.22); }
+    .next-button.disabled { opacity:.5; pointer-events:none; filter:grayscale(.5); }
+    .nav-button:active { transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(0,0,0,.15); }
+    @media (max-width:480px){
+      .canvas-card{padding:26px 16px 20px;border-width:3px;transform:none;}
+      .canvas-card::before{width:70px;height:22px;top:-12px;}
+      .field-card{padding:13px 14px;} .record-timer{font-size:18px;}
+      .record-button{padding:12px 20px;font-size:14px;}
+      .submit-button{font-size:15px;padding:13px 22px;}
+      .navigation{flex-direction:column;transform:none;}
+      .nav-button{width:100%;padding:12px 16px;font-size:14px;}
+    }
+  </style>
+</head>
+<body>
+<main class="container">
+  <section class="canvas-card">
+    <h1>Ceritakan Kembali<br>Cublak-Cublak Suweng</h1>
+    <p class="subtitle">Isi data di bawah, lalu kirim ceritamu</p>
+
+    <div class="field-card">
+      <h2>👤 Nama Siswa</h2>
+      <input type="text" id="namaInput" placeholder="Tulis namamu di sini…" autocomplete="off" maxlength="60">
+      <span class="hint">*Wajib diisi</span>
+    </div>
+
+    <div class="field-card">
+      <h2>📝 Cerita</h2>
+      <label for="teksInput" style="display:block;margin-bottom:8px;font-size:14px;font-weight:700;color:#3d3d3d;">
+        Menurutmu, cerita dalam video tadi adalah ....
+      </label>
+      <textarea id="teksInput" placeholder="Tuliskan pendapatmu tentang cerita Cublak-Cublak Suweng di sini…" maxlength="2000"></textarea>
+      <span class="hint">*Wajib diisi, minimal 10 karakter</span>
+    </div>
+
+    <div class="field-card">
+      <h2>🎙️ Rekam Suara</h2>
+      <div class="record-area">
+        <button type="button" id="recordButton" class="record-button" aria-label="Mulai merekam suara" disabled>
+          <span class="record-dot"></span><span id="recordLabel">Memeriksa perangkat…</span>
+        </button>
+        <div class="record-timer" id="recordTimer">00:00</div>
+        <div class="audio-preview" id="audioPreview">
+          <audio id="audioPlayer" controls playsinline preload="metadata"></audio>
+          <button type="button" class="re-record" id="reRecordBtn">🔄 Rekam Ulang</button>
+        </div>
+        <span class="hint" style="margin-top:0;">*Wajib direkam. Tekan tombol merah untuk mulai, tekan lagi untuk berhenti.</span>
+      </div>
+    </div>
+
+    <button type="button" id="submitButton" class="submit-button">
+      <span id="submitLabel">Kirim Cerita</span>
+    </button>
+    <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+  </section>
+
+  <nav class="navigation">
+    <a href="../jublak-jublak-suweng/cerita.html" class="nav-button back-button">← Kembali ke Cerita</a>
+    <a href="kuesioner.html" class="nav-button next-button disabled" id="nextButton">Lanjut ke Kuesioner →</a>
+  </nav>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ====== KONFIGURASI ====== */
+  const GAS_URL     = 'https://script.google.com/macros/s/AKfycbx-Ou4dUamAGjoV8XTQSZ-brdSprDcLaMEX8GQ7AAvhfBWe60tn_Olq-dlxIhQ7mWn1/exec';
+  const API_KEY     = 'unikama2026';
+  const STORAGE_KEY = 'ceritakankembali_data';
+  const MAX_SECONDS = 300;
+
+  const FORMAT_CANDIDATES = [
+    { mime:'audio/webm;codecs=opus', ext:'webm' },
+    { mime:'audio/webm',             ext:'webm' },
+    { mime:'audio/mp4',              ext:'m4a'  },
+    { mime:'audio/mp4;codecs=mp4a.40.2', ext:'m4a' },
+    { mime:'audio/ogg;codecs=opus',  ext:'ogg'  },
+    { mime:'audio/ogg',              ext:'ogg'  }
+  ];
+  function pickSupportedFormat() {
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return null;
+    for (const f of FORMAT_CANDIDATES) {
+      try { if (MediaRecorder.isTypeSupported(f.mime)) return f; } catch (_) {}
+    }
+    return { mime:'', ext:'webm' };
+  }
+  function checkRecordingSupport() {
+    const secure = window.isSecureContext === true;
+    if (typeof MediaRecorder === 'undefined')
+      return { ok:false, reason:'Browser ini belum mendukung MediaRecorder.' };
+    const hasGUM = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const hasLegacy = !!(navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia);
+    if (!hasGUM && !hasLegacy) return { ok:false, reason:'Browser tidak dapat mengakses mikrofon.' };
+    if (!secure) return { ok:false, reason:'Mikrofon hanya bisa diakses lewat HTTPS/localhost.' };
+    const fmt = pickSupportedFormat();
+    if (!fmt) return { ok:false, reason:'Format audio tidak didukung.' };
+    return { ok:true, format:fmt };
+  }
+
+  const namaInput     = document.getElementById('namaInput');
+  const teksInput     = document.getElementById('teksInput');
+  const recordButton  = document.getElementById('recordButton');
+  const recordLabel   = document.getElementById('recordLabel');
+  const recordTimer   = document.getElementById('recordTimer');
+  const audioPreview  = document.getElementById('audioPreview');
+  const audioPlayer   = document.getElementById('audioPlayer');
+  const reRecordBtn   = document.getElementById('reRecordBtn');
+  const submitButton  = document.getElementById('submitButton');
+  const submitLabel   = document.getElementById('submitLabel');
+  const statusMessage = document.getElementById('statusMessage');
+  const nextButton    = document.getElementById('nextButton');
+
+  let mediaRecorder=null, audioChunks=[], audioBlob=null, audioBase64=null,
+      audioMimeType='', audioExt='', stream=null, timerInterval=null,
+      secondsRecorded=0, isRecording=false, support=null;
+
+  function formatTime(s){ const m=String(Math.floor(s/60)).padStart(2,'0'); const x=String(s%60).padStart(2,'0'); return m+':'+x; }
+  function showStatus(t,type){ statusMessage.textContent=t||''; statusMessage.className='status-message'+(t?' show '+(type||''):''); }
+  function stopStreamTracks(){ if(stream){ stream.getTracks().forEach(t=>{try{t.stop();}catch(_){}}); stream=null; } }
+  function resetRecording(){
+    audioChunks=[]; audioBlob=null; audioBase64=null; audioMimeType=''; audioExt='';
+    secondsRecorded=0; recordTimer.textContent='00:00';
+    audioPreview.classList.remove('show'); audioPlayer.removeAttribute('src');
+    try{audioPlayer.load();}catch(_){}
+    recordLabel.textContent='Mulai Rekam'; recordButton.classList.remove('recording'); isRecording=false;
+  }
+  function mapMicError(err){
+    const n = err&&err.name?err.name:'';
+    switch(n){
+      case 'NotAllowedError': return 'Izin mikrofon ditolak.';
+      case 'NotFoundError':   return 'Mikrofon tidak ditemukan.';
+      case 'NotReadableError':return 'Mikrofon sedang dipakai aplikasi lain.';
+      case 'SecurityError':   return 'Akses mikrofon diblokir.';
+      default:                return 'Gagal akses mikrofon: '+(err&&err.message?err.message:'unknown');
+    }
+  }
+  async function getMicrophoneStream(){
+    const c = { audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } };
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+      try { return await navigator.mediaDevices.getUserMedia(c); }
+      catch(_) { return await navigator.mediaDevices.getUserMedia({audio:true}); }
+    }
+    const legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia;
+    if (!legacy) throw new Error('Browser tidak mendukung mikrofon.');
+    return new Promise((res,rej)=>legacy.call(navigator,{audio:true},res,rej));
+  }
+  async function startRecording(){
+    if (!support || !support.ok){ showStatus(support?support.reason:'Tidak tersedia.','error'); return; }
+    try{
+      showStatus('Meminta izin mikrofon…','info');
+      stream = await getMicrophoneStream();
+      const fmt = support.format;
+      audioMimeType = fmt.mime || ''; audioExt = fmt.ext || 'webm';
+      try { mediaRecorder = audioMimeType ? new MediaRecorder(stream,{mimeType:audioMimeType}) : new MediaRecorder(stream); }
+      catch(_){ mediaRecorder = new MediaRecorder(stream);
+        audioMimeType = mediaRecorder.mimeType || '';
+        audioExt = audioMimeType.indexOf('mp4')!==-1?'m4a':audioMimeType.indexOf('ogg')!==-1?'ogg':'webm'; }
+
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => { if(e.data&&e.data.size>0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        try{
+          audioBlob = new Blob(audioChunks,{ type: mediaRecorder.mimeType || audioMimeType || 'audio/webm' });
+          if (!audioBlob || audioBlob.size===0){ showStatus('Rekaman kosong. Coba rekam ulang.','error'); return; }
+          audioPlayer.src = URL.createObjectURL(audioBlob);
+          audioPreview.classList.add('show');
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const r = reader.result;
+            if (typeof r === 'string'){
+              const i = r.indexOf(',');
+              audioBase64 = i!==-1 ? r.slice(i+1) : r;
+              showStatus('Rekaman siap dikirim.','success');
+            }
+          };
+          reader.readAsDataURL(audioBlob);
+        } finally { stopStreamTracks(); }
+      };
+      mediaRecorder.start(250);
+      isRecording = true;
+      recordButton.classList.add('recording');
+      recordLabel.textContent = 'Berhenti Rekam';
+      showStatus('Sedang merekam…','info');
+      secondsRecorded = 0; recordTimer.textContent = '00:00';
+      timerInterval = setInterval(()=>{
+        secondsRecorded++; recordTimer.textContent = formatTime(secondsRecorded);
+        if (secondsRecorded >= MAX_SECONDS) stopRecording();
+      },1000);
+    }catch(err){
+      stopStreamTracks(); isRecording=false; recordButton.classList.remove('recording');
+      recordLabel.textContent='Mulai Rekam'; showStatus(mapMicError(err),'error');
+    }
+  }
+  function stopRecording(){
+    if (mediaRecorder && mediaRecorder.state!=='inactive'){ try{mediaRecorder.stop();}catch(_){} }
+    if (timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+    isRecording=false; recordButton.classList.remove('recording'); recordLabel.textContent='Mulai Rekam';
+  }
+  recordButton.addEventListener('click', ()=> isRecording?stopRecording():startRecording());
+  reRecordBtn.addEventListener('click', ()=>{ resetRecording(); showStatus(''); });
+
+  function validateForm(){
+    if (namaInput.value.trim().length < 2){ showStatus('Nama minimal 2 karakter.','error'); namaInput.focus(); return false; }
+    if (teksInput.value.trim().length < 10){ showStatus('Cerita minimal 10 karakter.','error'); teksInput.focus(); return false; }
+    if (!audioBlob || !audioBase64){ showStatus('Silakan rekam suara terlebih dahulu.','error'); return false; }
+    return true;
+  }
+
+  async function submitCerita(){
+    if (!validateForm()) return;
+    submitButton.disabled = true;
+    submitLabel.innerHTML = '<span class="spinner"></span> Mengirim…';
+    showStatus('Mengirim cerita ke server…','info');
+
+    const payload = {
+      action      : 'submit_cerita',
+      nama        : namaInput.value.trim(),
+      judul       : 'Cublak-Cublak Suweng',
+      teks        : teksInput.value.trim(),
+      audioBase64 : audioBase64,
+      audioMime   : audioMimeType || 'audio/webm',
+      audioExt    : audioExt    || 'webm'
+    };
+
+    try{
+      const response = await fetch(`${GAS_URL}?apiKey=${encodeURIComponent(API_KEY)}`, {
+        method : 'POST',
+        headers: { 'Content-Type':'text/plain;charset=utf-8' },
+        body   : JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error('HTTP '+response.status);
+      const result = await response.json();
+      console.log('[GAS]', result);
+      if (!result.success) throw new Error(result.message || 'Gagal menyimpan.');
+
+      const fileId = result.fileId || result.fileID || result.id || null;
+      if (!fileId) throw new Error('fileId tidak diterima dari server');
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        fileId, nama: payload.nama, teks: payload.teks, timestamp: Date.now()
+      }));
+
+      showStatus('✅ Cerita berhasil dikirim! Mengarahkan ke halaman kuesioner…','success');
+      submitLabel.textContent = '✅ Terkirim';
+      nextButton.classList.remove('disabled');
+
+      setTimeout(()=>{ window.location.href='kuesioner.html'; }, 1800);
+    }catch(err){
+      console.error('[GAS]', err);
+      showStatus('❌ Gagal mengirim: '+err.message,'error');
+      submitButton.disabled=false;
+      submitLabel.textContent='Kirim Cerita';
+    }
+  }
+  submitButton.addEventListener('click', submitCerita);
+
+  function init(){
+    resetRecording();
+    support = checkRecordingSupport();
+    if (!support.ok){
+      recordButton.disabled=true; recordLabel.textContent='Tidak Didukung';
+      showStatus('⚠️ '+support.reason,'error'); return;
+    }
+    recordButton.disabled=false; recordLabel.textContent='Mulai Rekam';
+    showStatus('Mikrofon siap. Tekan tombol merah untuk mulai merekam.','info');
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
